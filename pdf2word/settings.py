@@ -10,10 +10,13 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
 import pytesseract
 
-pytesseract.pytesseract.tesseract_cmd = '/usr/bin/tesseract'
+# Configure tesseract path from environment when available, defaulting to Linux install location
+TESSERACT_CMD = Path(os.environ.get('TESSERACT_CMD', '/usr/bin/tesseract'))
+pytesseract.pytesseract.tesseract_cmd = str(TESSERACT_CMD)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -28,7 +31,6 @@ SECRET_KEY = 'django-insecure-2q@#la(g*ino$+g%e5t151)u425f+j+t#z&^9s65mc_!=to6j%
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-import os
 ALLOWED_HOSTS = [os.environ.get('RENDER_EXTERNAL_HOSTNAME', '*')]
 
 
