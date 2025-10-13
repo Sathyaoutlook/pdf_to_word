@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: pdf-to-word
+    env: docker
+    plan: free
+    buildCommand: ''
+    startCommand: ''
+    dockerfilePath: Dockerfile
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: pdf2word.settings
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TESSERACT_CMD
+        # Optional: set if you need a custom path to the tesseract executable
+        # value: /usr/bin/tesseract
+        value: ''
