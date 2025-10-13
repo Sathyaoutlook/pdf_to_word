@@ -63,8 +63,21 @@ def index(request):
                         # optional preprocessing could go here (grayscale, threshold)
                         try:
                             text = pytesseract.image_to_string(img)
-                        except pytesseract.TesseractNotFoundError:
-                            return HttpResponse('OCR failed: Tesseract not found. Install Tesseract or set TESSERACT_CMD in settings.', status=500)
+                        except pytesseract.TesseractNotFoundError as tnfe:
+                            # Log the error server-side and return an actionable message to the user.
+                            # Avoid exposing internal stack traces to the client.
+                            try:
+                                import logging
+                                logger = logging.getLogger(__name__)
+                                logger.error('Tesseract not found: %s', tnfe)
+                            except Exception:
+                                pass
+                            help_msg = (
+                                'OCR failed: Tesseract not found.\n'
+                                'Install Tesseract on the host machine and either add it to the system PATH or set '
+                                'the TESSERACT_CMD environment variable in your deployment. See README for details.'
+                            )
+                            return HttpResponse(help_msg, status=500)
                         # simple paragraph split
                         for line in text.splitlines():
                             if line.strip():

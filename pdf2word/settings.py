@@ -10,13 +10,17 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
-import os
 from pathlib import Path
+import os
 import pytesseract
 
-# Configure tesseract path from environment when available, defaulting to Linux install location
-TESSERACT_CMD = Path(os.environ.get('TESSERACT_CMD', '/usr/bin/tesseract'))
-pytesseract.pytesseract.tesseract_cmd = str(TESSERACT_CMD)
+# Configure Tesseract executable path from environment variable if provided.
+# If TESSERACT_CMD is not set, pytesseract will attempt to use the system PATH.
+# Example on Windows: set the environment variable TESSERACT_CMD to
+# r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+TESSERACT_CMD = os.environ.get('TESSERACT_CMD')
+if TESSERACT_CMD:
+    pytesseract.pytesseract.tesseract_cmd = TESSERACT_CMD
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -31,7 +35,7 @@ SECRET_KEY = 'django-insecure-2q@#la(g*ino$+g%e5t151)u425f+j+t#z&^9s65mc_!=to6j%
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = [os.environ.get('RENDER_EXTERNAL_HOSTNAME', '*')]
+ALLOWED_HOSTS = []
 
 
 # Application definition
@@ -48,7 +52,6 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -122,8 +125,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = '/static/'
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
 # Media (uploaded files)

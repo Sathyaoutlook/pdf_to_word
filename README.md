@@ -1,35 +1,40 @@
-# PDF to Word Django App
+pdf_to_word
+===========
 
-## Deploying to Render
+This project converts PDFs to Word (.docx). For scanned PDFs the project uses Tesseract OCR (via pytesseract).
 
-1. **Install Tesseract OCR on Render**
-   - Render does not support custom OS packages in free tier. For OCR, you need a paid plan or use a Dockerfile to install Tesseract.
-   - If you use Docker, add Tesseract install steps in your Dockerfile.
+Windows: installing Tesseract and configuring the project
+-------------------------------------------------------
 
-2. **Static & Media Files**
-   - Use WhiteNoise for static files (add `whitenoise` to requirements and middleware).
-   - For media (uploads), use a cloud storage (e.g., AWS S3) or Render Disk.
+1) Install Tesseract-OCR for Windows
+   - Download the installer from the official repository: https://github.com/tesseract-ocr/tesseract
+     or directly from the Windows binaries: https://github.com/UB-Mannheim/tesseract/wiki
+   - Run the installer (default path is usually C:\Program Files\Tesseract-OCR\tesseract.exe)
 
-3. **Environment Variables**
-   - Set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, and any other secrets in Render dashboard.
+2) Verify installation
+   - Open PowerShell and run:
 
-4. **Build & Start Commands**
-   - Build: `pip install -r requirements.txt`
-   - Start: `gunicorn pdf2word.wsgi:application`
+     tesseract --version
 
-5. **render.yaml**
-   - Already included for Render deployment.
+   - If the command prints version info, Tesseract is on your PATH and pytesseract should find it.
 
-6. **Procfile**
-   - Already included for Gunicorn.
+3) If `tesseract --version` does NOT work, either add Tesseract to your PATH or set the
+   TESSERACT_CMD environment variable to the full executable path. Example (PowerShell):
 
-## Quick Deploy Steps
+     # set for current session
+     $env:TESSERACT_CMD = 'C:\\Program Files\\Tesseract-OCR\\tesseract.exe'
 
-- Push your code to GitHub.
-- Create a new Web Service in Render, connect your repo.
-- Render will auto-detect Python and use `requirements.txt`, `render.yaml`, and `Procfile`.
-- Set environment variables in Render dashboard.
-- For OCR, use a paid plan or Dockerfile to install Tesseract.
+     # set permanently (for current user)
+     [Environment]::SetEnvironmentVariable('TESSERACT_CMD', 'C:\\Program Files\\Tesseract-OCR\\tesseract.exe', 'User')
 
-## Notes
-- If you need help with Dockerfile or S3 setup, let me know!
+   After setting this variable you may need to restart your development server/terminal.
+
+4) Project settings
+   - The app will read `TESSERACT_CMD` from the environment (if present) and configure pytesseract.
+   - You can also make sure the executable is on the system PATH so no additional config is needed.
+
+Troubleshooting
+---------------
+- If you still see "OCR failed: Tesseract not found", check your environment variable and PATH, restart your terminal and the Django server, and verify `tesseract --version` works.
+- Logs will contain an error message indicating the missing executable; check your server logs for details.
+
