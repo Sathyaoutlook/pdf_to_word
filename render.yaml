@@ -15,3 +15,9 @@ services:
         # Optional: set if you need a custom path to the tesseract executable
         # value: /usr/bin/tesseract
         value: ''
+      - key: ALLOWED_HOSTS
+        # Optional: comma-separated hostnames, e.g. 'pdf-to-word-entq.onrender.com'
+        value: ''
+      - key: RENDER_EXTERNAL_URL
+        # Render will often set this automatically; include it here if you want to set it manually
+        value: ''

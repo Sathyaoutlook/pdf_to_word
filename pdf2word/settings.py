@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import os
 import pytesseract
+import urllib.parse
 
 # Configure Tesseract executable path from environment variable if provided.
 # If TESSERACT_CMD is not set, pytesseract will attempt to use the system PATH.
@@ -35,7 +36,27 @@ SECRET_KEY = 'django-insecure-2q@#la(g*ino$+g%e5t151)u425f+j+t#z&^9s65mc_!=to6j%
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# ALLOWED_HOSTS can be set from the environment as a comma-separated list.
+# Example: ALLOWED_HOSTS='example.com,www.example.com'
+raw_allowed = os.environ.get('ALLOWED_HOSTS')
+if raw_allowed:
+    ALLOWED_HOSTS = [h.strip() for h in raw_allowed.split(',') if h.strip()]
+else:
+    # default local hosts
+    ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+
+# If running on Render, Render provides RENDER_EXTERNAL_URL which contains the external
+# service URL. Parse and add its hostname to ALLOWED_HOSTS so the app accepts requests
+# to that domain without requiring manual changes.
+render_external = os.environ.get('RENDER_EXTERNAL_URL')
+if render_external:
+    try:
+        parsed = urllib.parse.urlparse(render_external)
+        host = parsed.netloc or parsed.path
+        if host and host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(host)
+    except Exception:
+        pass
 
 
 # Application definition
