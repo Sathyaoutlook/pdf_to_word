@@ -130,7 +130,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 # Optional: full path to tesseract executable. If None, pytesseract will use system PATH.
 # Example on Windows: r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-TESSERACT_CMD = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+# TESSERACT_CMD = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

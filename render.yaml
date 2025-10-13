@@ -2,8 +2,10 @@ services:
   - type: web
     name: pdf-to-word-django
     env: python
-    buildCommand: "pip install -r requirements.txt"
-    startCommand: "gunicorn pdf2word.wsgi:application"
+    buildCommand: |
+      apt-get update && apt-get install -y tesseract-ocr
+      pip install -r requirements.txt
+    startCommand: gunicorn pdf2word.wsgi:application
     envVars:
       - key: DJANGO_SETTINGS_MODULE
         value: pdf2word.settings
