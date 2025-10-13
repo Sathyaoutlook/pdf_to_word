@@ -57,15 +57,27 @@ def index(request):
                     doc = fitz.open(str(pdf_path))
                     docx = Document()
                     for page in doc:
-                        pix = page.get_pixmap(dpi=200)
+                        # use lower dpi to reduce memory usage in constrained environments
+                        pix = page.get_pixmap(dpi=150)
                         img_bytes = pix.tobytes("png")
                         img = Image.open(io.BytesIO(img_bytes))
-                        # optional preprocessing could go here (grayscale, threshold)
+                        # convert to grayscale and downscale very large images to save memory/time
+                        try:
+                            img = img.convert('L')
+                            max_width = 2000
+                            if getattr(img, 'width', None) and img.width > max_width:
+                                ratio = max_width / float(img.width)
+                                new_size = (int(img.width * ratio), int(img.height * ratio))
+                                img = img.resize(new_size, Image.LANCZOS)
+                        except Exception:
+                            # if preprocessing fails, continue with original image
+                            pass
+
+                        # Perform OCR with robust error handling so a single page OCR failure
+                        # doesn't crash the worker. Log errors and continue.
                         try:
                             text = pytesseract.image_to_string(img)
                         except pytesseract.TesseractNotFoundError as tnfe:
-                            # Log the error server-side and return an actionable message to the user.
-                            # Avoid exposing internal stack traces to the client.
                             try:
                                 import logging
                                 logger = logging.getLogger(__name__)
@@ -78,6 +90,16 @@ def index(request):
                                 'the TESSERACT_CMD environment variable in your deployment. See README for details.'
                             )
                             return HttpResponse(help_msg, status=500)
+                        except Exception as e:
+                            try:
+                                import logging
+                                logger = logging.getLogger(__name__)
+                                logger.exception('OCR error on page: %s', e)
+                            except Exception:
+                                pass
+                            # skip this page if OCR failed
+                            continue
+
                         # simple paragraph split
                         for line in text.splitlines():
                             if line.strip():

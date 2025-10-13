@@ -21,5 +21,6 @@ COPY . /app
 
 ENV PYTHONUNBUFFERED=1
 
-# Set default command; Render will use the Procfile entry or this CMD
-CMD ["gunicorn", "pdf2word.wsgi:application", "--bind", "0.0.0.0:8000"]
+# Set default command; increase timeout and worker count to give conversions more time.
+# Adjust worker count based on available CPU/memory on your host.
+CMD ["gunicorn", "pdf2word.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--timeout", "120"]
