@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Upload PDF to convert to Word</h5>
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-3">
+              {{ form.pdf_file.label_tag }}
+              {{ form.pdf_file }}
+            </div>
+            <button class="btn btn-primary" type="submit">Convert</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
